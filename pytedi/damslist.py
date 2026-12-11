@@ -164,6 +164,19 @@ def damlist_from_distribution(params):
     # generate dams until the total volume exceeds the assigned total
     sumvol = 0.0
     sampled_values = []
+
+    
+    # Sometimes the probs don't sum to exactly 1 (in prob_example, it sums to 1.0001) adding in a normalisation within a tolerance of 0.05
+    prob_sum = vol_prob.sum()
+
+    if not 0.95 <= prob_sum <= 1.05:
+        raise ValueError(
+            f"Dam volume probabilities sum to {prob_sum:.4f}, "
+            "which is outside the acceptable range (0.95–1.05)"
+        )
+
+    # Normalise to exactly 1
+    vol_prob = vol_prob / prob_sum
     
     while sumvol < targetvol:
         chosen_bin = rng.choice(len(vol_prob), p=vol_prob)                     # Choose a bin based on the defined probabilities
